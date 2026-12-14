@@ -1,0 +1,19 @@
+[project]
+name = "cashfactories-tz"
+version = "0.1.0"
+description = "ТЗ для CashFactories. Личный календарь и новости"
+readme = "README.md"
+authors = [
+    { name = "v.yunusov", email = "v300187@yandex.ru" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.4",
+]
+
+[project.scripts]
+cashfactories-tz = "cashfactories_tz:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"

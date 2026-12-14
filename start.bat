@@ -1,0 +1,1 @@
+python personal_calendar/manage.py runserver
