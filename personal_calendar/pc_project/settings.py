@@ -27,6 +27,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/'           # куда переходит после успешного входа
+LOGOUT_REDIRECT_URL = '/accounts/login/'  
+
 SECURE_SSL_REDIRECT = False
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
@@ -45,6 +49,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    
+    "pc_app",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Личный кабинет — Календарь и новости{% endblock %}
+{% block content %}
+        <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+        {% if messages %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if error_message %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-danger shadow-sm">{{ error_message }}</div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card tile tile-profile shadow-sm">
+                    <div class="tile-header"><i class="bi bi-person-circle"></i><span>Профиль</span></div>
+                    <div class="tile-body">
+                        {% if profile %}
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="profile-avatar me-3">{{ user.username|slice:":1"|upper }}</div>
+                                <div>
+                                    <h5 class="mb-0">{{ user.username }}</h5>
+                                    <div class="text-muted small">Дата рождения: {{ profile.birth_date|date:"d.m.Y" }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="stat-pill stat-age"><i class="bi bi-calendar-event me-1"></i>Возраст: {{ profile.age }} лет</span>
+                                <span class="stat-pill stat-zodiac"><i class="bi bi-star me-1"></i>Знак: {{ profile.zodiac_sign }}</span>
+                                {% for interest in profile.interests %}
+                                    <span class="stat-pill stat-interest"><i class="bi bi-tag me-1"></i>{{ interest }}</span>
+                                {% empty %}
+                                    <span class="stat-pill stat-interest text-bg-light border">Интересы не выбраны</span>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-3">
+                                <a href="{% url 'profile_edit' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square me-1"></i>Редактировать профиль</a>
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="bi bi-person-plus"></i>
+                                <h5>Профиль не создан</h5>
+                                <p class="mb-3">Укажите дату рождения и интересы, чтобы персонализировать страницу.</p>
+                                <a href="{% url 'profile_edit' %}" class="btn btn-primary">Создать профиль</a>
+                            </div>
+                        {% endif %}
+                        <div class="tile-footer-note">Возраст и знак зодиака рассчитываются автоматически из даты рождения.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <div class="card tile tile-calendar shadow-sm h-100">
+                    <div class="tile-header"><i class="bi bi-calendar3"></i><span>Календарь</span></div>
+                    <div class="tile-body p-3">
+                        {% if loading_habits %}
+                            <div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>
+                        {% else %}
+                            <div class="mb-3 text-center"><strong class="text-muted">{{ selected_date|date:"d M Y" }}</strong></div>
+                            <div class="calendar-grid mb-3">
+                                {% for day in calendar_days %}
+                                    <div class="calendar-day {% if day.selected %}selected{% endif %} {% if day.has_habit %}has-habit{% endif %}" data-date="{{ day.date }}">
+                                        {{ day.day }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="tile-footer-note">Выберите день — отметки привычек показываются только для выбранного дня.</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card tile tile-habits shadow-sm h-100 mt-3">
+                    <div class="tile-header"><i class="bi bi-check2-square"></i><span>Привычки</span></div>
+                    <div class="tile-body p-3">
+                        {% if loading_habits %}
+                            <div class="text-center py-3"><div class="spinner-border text-success" role="status"></div></div>
+                        {% elif habits %}
+                            <div class="list-group list-group-flush">
+                                {% for habit in habits %}
+                                    <div class="list-group-item habit-item border-0 p-2">
+                                        <form action="{% url 'habit_toggle' habit.id %}" method="post" class="d-flex align-items-center w-100">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="date" value="{{ selected_date }}">
+                                            <input type="checkbox" name="done" class="form-check-input habit-check me-2" {% if habit.is_done %}checked{% endif %} onchange="this.form.submit()">
+                                            <span class="flex-grow-1 {% if habit.is_done %}habit-done{% endif %}">{{ habit.name }}</span>
+                                            <span class="badge bg-{% if habit.is_done %}success{% else %}secondary{% endif %} small">{% if habit.is_done %}Выполнено{% else %}Не выполнено{% endif %}</span>
+                                        </form>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <button class="btn btn-outline-success w-100 btn-sm mt-3" data-bs-toggle="modal" data-bs-target="#habitModal"><i class="bi bi-plus me-1"></i>Добавить привычку</button>
+                            <div class="tile-footer-note mt-2">Отметка относится к выбранному дню. Данные сохраняются после перезагрузки.</div>
+                        {% else %}
+                            <div class="empty-state"><i class="bi bi-check2-square"></i><p class="mb-3">У вас пока нет привычек.</p></div>
+                            <button class="btn btn-outline-success w-100 btn-sm" data-bs-toggle="modal" data-bs-target="#habitModal"><i class="bi bi-plus me-1"></i>Добавить привычку</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card tile tile-news shadow-sm h-100">
+                    <div class="tile-header"><i class="bi bi-newspaper"></i><span>Новости</span></div>
+                    <div class="tile-body p-3">
+                        {% if loading_news %}
+                            <div class="text-center py-4"><div class="spinner-border text-info" role="status"></div><p class="mt-2 text-muted small">Загрузка новостей...</p></div>
+                        {% elif error_message %}
+                            <div class="empty-state"><i class="bi bi-exclamation-triangle"></i><p>{{ error_message }}</p></div>
+                        {% elif news %}
+                            <div class="tile-footer-note mb-3">Подборка адаптирована под ваши интересы. {% if profile and profile.interests %}Учетены интересы: {{ profile.interests|join:", " }}{% else %}Интересы не заданы{% endif %}.</div>
+                            <div class="row">
+                                {% for item in news %}
+                                    <div class="col-12 mb-3">
+                                        <div class="card news-card h-100 shadow-sm">
+                                            <div class="card-body p-3">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <span class="news-source badge text-bg-light border">{{ item.source }}</span>
+                                                    {% if item.is_interesting %}<span class="badge bg-success">Интересно</span>{% elif item.is_interesting is false %}<span class="badge bg-danger">Не интересно</span>{% endif %}
+                                                </div>
+                                                <h6 class="card-title mb-2">{{ item.title }}</h6>
+                                                {% if item.matched_interests %}
+                                                    <div class="news-reason mb-2"><i class="bi bi-lightbulb me-1"></i>Показано, потому что интересует: {{ item.matched_interests|join:", " }}</div>
+                                                {% endif %}
+                                                <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none"><small class="text-primary"><i class="bi bi-box-arrow-up-right me-1"></i>Читать источник</small></a>
+                                                <form action="{% url 'news_feedback' item.id %}" method="post" class="mt-3 d-flex gap-2">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="news_id" value="{{ item.id }}">
+                                                    <button type="submit" name="feedback" value="like" class="btn btn-{% if item.is_interesting %}success{% else %}outline-success{% endif %} btn-sm flex-fill" {% if item.is_interesting %}disabled{% endif %}><i class="bi bi-hand-thumbs-up"></i></button>
+                                                    <button type="submit" name="feedback" value="dislike" class="btn btn-{% if item.is_interesting == false %}danger{% else %}outline-danger{% endif %} btn-sm flex-fill" {% if item.is_interesting == false %}disabled{% endif %}><i class="bi bi-hand-thumbs-down"></i></button>
+                                                </form>
+                                                <div class="tile-footer-note mt-2">Новости берутся из реальных источников. Вымышленные материалы не публикуются.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="text-center mt-3"><button class="btn btn-outline-primary btn-sm" onclick="location.reload()"><i class="bi bi-arrow-clockwise me-1"></i>Обновить подборку</button></div>
+                        {% else %}
+                            <div class="empty-state"><i class="bi bi-newspaper"></i><p class="mb-3">Новостей пока нет.</p></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card tile tile-horoscope shadow-sm h-100 mb-3">
+                    <div class="tile-header"><i class="bi bi-stars"></i><span>Гороскоп</span></div>
+                    <div class="tile-body p-3">
+                        {% if profile and horoscope %}
+                            <div class="text-center"><div class="badge bg-primary mb-2">{{ profile.zodiac_sign }}</div><p class="mb-3">{{ horoscope }}</p><small class="text-muted d-block">На {{ selected_date|date:"d.m.Y" }}</small></div>
+                        {% elif profile %}
+                            <div class="text-center py-3"><button class="btn btn-outline-primary btn-sm w-100" onclick="location.href='{% url 'horoscope_today' %}'"><i class="bi bi-stars me-1"></i>Показать гороскоп</button></div>
+                        {% else %}
+                            <div class="empty-state"><i class="bi bi-stars"></i><p class="mb-2">Сначала создайте профиль</p></div>
+                        {% endif %}
+                        <div class="tile-footer-note">Развлекательный элемент. Не относится к реальным новостям.</div>
+                    </div>
+                </div>
+                <div class="card tile tile-entertainment shadow-sm h-100">
+                    <div class="tile-header"><i class="bi bi-dice"></i><span>Развлечения</span></div>
+                    <div class="tile-body p-3">
+                        <button class="ent-btn btn btn-outline-warning" id="tarotBtn"><i class="bi bi-cards me-2"></i>Вытянуть карту Таро</button>
+                        <div id="tarotResult" class="result-box mt-2 alert alert-warning" style="display:none;"></div>
+                        <button class="ent-btn btn btn-outline-danger mt-3" id="diceBtn"><i class="bi bi-dice me-2"></i>Бросить кубик</button>
+                        <div id="diceResult" class="result-box mt-2 alert alert-danger" style="display:none;"></div>
+                        <div class="tile-footer-note mt-3">Результат появляется только после вашего действия. Повторный бросок доступен через 10 секунд.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="habitModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Новая привычка</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'habit_add' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="date" value="{{ selected_date }}">
+                        <div class="mb-3">
+                            <label class="form-label">Название привычки</label>
+                            <input type="text" name="name" class="form-control" required placeholder="Например: Утренняя зарядка">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Добавить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const tarotBtn = document.getElementById('tarotBtn');
+        const tarotResult = document.getElementById('tarotResult');
+        let tarotReady = true;
+        tarotBtn.addEventListener('click', async () => {
+            if (!tarotReady) return;
+            tarotReady = false;
+            tarotBtn.disabled = true;
+            tarotBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Выбор карты...';
+            try {
+                const resp = await fetch('{% url 'tarot_draw' %}');
+                const data = await resp.json();
+                tarotResult.innerHTML = '<i class="bi bi-cards me-2"></i>' + data.card;
+                tarotResult.style.display = 'block';
+            } catch (e) {
+                tarotResult.innerHTML = 'Ошибка загрузки карты';
+                tarotResult.style.display = 'block';
+            }
+            setTimeout(() => {
+                tarotReady = true;
+                tarotBtn.disabled = false;
+                tarotBtn.innerHTML = '<i class="bi bi-cards me-2"></i>Вытянуть карту Таро';
+            }, 10000);
+        });
+
+        const diceBtn = document.getElementById('diceBtn');
+        const diceResult = document.getElementById('diceResult');
+        let diceReady = true;
+        diceBtn.addEventListener('click', async () => {
+            if (!diceReady) return;
+            diceReady = false;
+            diceBtn.disabled = true;
+            diceBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Бросание...';
+            try {
+                const resp = await fetch('{% url 'dice_roll' %}');
+                const data = await resp.json();
+                diceResult.innerHTML = '<i class="bi bi-dice me-2"></i>Выпало: <strong>' + data.value + '</strong>';
+                diceResult.style.display = 'block';
+            } catch (e) {
+                diceResult.innerHTML = 'Ошибка броска';
+                diceResult.style.display = 'block';
+            }
+            setTimeout(() => {
+                diceReady = true;
+                diceBtn.disabled = false;
+                diceBtn.innerHTML = '<i class="bi bi-dice me-2"></i>Бросить кубик';
+            }, 10000);
+        });
+    </script>
+{% endblock %}
