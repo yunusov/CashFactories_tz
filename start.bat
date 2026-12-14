@@ -1,1 +1,1 @@
-python personal_calendar/manage.py runserver
+python personal_calendar/manage.py runserver 0.0.0.0:8000

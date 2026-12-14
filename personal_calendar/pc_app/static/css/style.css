@@ -11,7 +11,7 @@ html {
 }
 
 body {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background-color: #f8f9fa;
     min-height: 100vh;
     padding-top: 72px;
     box-sizing: border-box;
@@ -221,6 +221,19 @@ footer {
     z-index: 10;
 }
 
+main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
 .container {
-    flex: 1;   /* растягивается, заполняя пространство над футером */
+    flex: 1;
+}
+
+.row-flex-grow {
+    display: flex;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    min-height: 0;
 }

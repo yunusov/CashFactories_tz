@@ -41,8 +41,8 @@
 
 ## Стек и архитектура
 
-- **Backend:** FastAPI + SQLAlchemy 2.0 + SQLite.
-- **Frontend:** Jinja2-шаблоны + vanilla JS/CSS (CSS Grid для плиток).
+- **Backend:** Django + SQLite.
+- **Frontend:** Jinja2-шаблоны + vanilla JS/CSS (CSS Grid для плиток) + Bootstrap.
 - **Внешние данные:** RSS через `feedparser`.
 - **AI:** DeepSeek через OpenRouter free tier (`deepseek/deepseek-v4-flash:free`), fallback — локальные шаблоны.
 - **Хранение:** SQLite (`app.db`), ключи — в `.env`.
@@ -91,7 +91,7 @@
 
 ### Общие требования
 
-- Python 3.11+, FastAPI, запуск через `uvicorn`.
+- Django, запуск через `runserver`.
 - Данные — SQLite, файл `app.db`.
 - Серверный рендеринг Jinja2 + статические CSS/JS.
 - Все действия пользователя сохраняются после перезагрузки.

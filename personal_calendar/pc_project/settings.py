@@ -12,6 +12,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+import dj_database_url
+
+from .config import settings
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,12 +24,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure--rp@qnabaywrlt@s1&gcx(6y06gvx8usnr=px+m3-5u2fl=fmt"
+from pc_project.loguru_config import AppLogger
+logger = AppLogger().get_logger()
+logger.info(f"settings.py = {settings}")
+SECRET_KEY = settings.SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = settings.DEBUG
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = settings.ALLOWED_HOSTS
 
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'           # куда переходит после успешного входа
@@ -87,10 +94,10 @@ WSGI_APPLICATION = "pc_project.wsgi.application"
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    'default': dj_database_url.config(
+        default=settings.DATABASE_URL,
+        conn_max_age=600,  # persistent connections
+    )
 }
 
 
@@ -134,8 +141,4 @@ STATIC_URL = "static/"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+EMAIL_BACKEND = settings.EMAIL_BACKEND
