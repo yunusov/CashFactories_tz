@@ -171,9 +171,16 @@
                 <div class="card tile tile-entertainment shadow-sm h-100">
                     <div class="tile-header"><i class="bi bi-dice"></i><span>Развлечения</span></div>
                     <div class="tile-body p-3">
-                        <button class="ent-btn btn btn-outline-warning" id="tarotBtn"><i class="bi bi-cards me-2"></i>Вытянуть карту Таро</button>
+                        <button class="ent-btn btn btn-outline-warning" id="tarotBtn"><i class="bi bi-cards me-2"></i>
+                            <span class="tarot-text">Вытянуть карту Таро</span>
+                            <img id="diceImg" src="{% static 'images/magic-card.png' %}" alt="Кубик" class="dice-img">
+                        </button>
                         <div id="tarotResult" class="result-box mt-2 alert alert-warning" style="display:none;"></div>
-                        <button class="ent-btn btn btn-outline-danger mt-3" id="diceBtn"><i class="bi bi-dice me-2"></i>Бросить кубик</button>
+                        <button class="ent-btn btn btn-outline-danger mt-3" id="diceBtn" type="button">
+                            <i class="bi bi-dice me-2"></i>
+                            <span class="dice-text">Бросить кубик</span>
+                            <img id="diceImg" src="{% static 'images/dices.png' %}" alt="Кубик" class="dice-img">
+                        </button>
                         <div id="diceResult" class="result-box mt-2 alert alert-danger" style="display:none;"></div>
                         <div class="tile-footer-note mt-3">Результат появляется только после вашего действия. Повторный бросок доступен через 10 секунд.</div>
                     </div>
@@ -238,7 +245,7 @@
             try {
                 const resp = await fetch('{% url 'dice_roll' %}');
                 const data = await resp.json();
-                diceResult.innerHTML = '<i class="bi bi-dice me-2"></i>Выпало: <strong>' + data.value + '</strong>';
+                diceResult.innerHTML = '<i class="bi bi-dice me-2"></i>Выпало: <strong>' + data.value + '</strong> ' + '<img id="diceImg" src=' + data.image_url + ' alt="Кубик" class="dice-img">';
                 diceResult.style.display = 'block';
             } catch (e) {
                 diceResult.innerHTML = 'Ошибка броска';
@@ -247,7 +254,7 @@
             setTimeout(() => {
                 diceReady = true;
                 diceBtn.disabled = false;
-                diceBtn.innerHTML = '<i class="bi bi-dice me-2"></i>Бросить кубик';
+                diceBtn.innerHTML = '<i class="bi bi-dice me-2"></i><span class="dice-text">Бросить кубик</span><img id="diceImg" src="{% static 'images/dices.png' %}" alt="Кубик" class="dice-img">';
             }, 10000);
         });
     </script>

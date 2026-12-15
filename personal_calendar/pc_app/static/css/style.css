@@ -237,3 +237,23 @@ main {
     flex-grow: 1;
     min-height: 0;
 }
+
+.dice-btn {
+    width: auto !important;
+    max-width: 240px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem !important;
+}
+
+.dice-img {
+    width: 28px !important;
+    height: 28px !important;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.dice-text {
+    font-size: 0.9rem;
+}

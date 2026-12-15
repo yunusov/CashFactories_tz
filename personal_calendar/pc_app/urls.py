@@ -1,6 +1,9 @@
 from django.urls import path
 
-from pc_app.views import index
+from pc_app.views import (
+    dice_roll,
+    index,
+)
 
 urlpatterns = [
     path("", index, name="index"),
@@ -9,7 +12,7 @@ urlpatterns = [
     path("", index, name="habit_toggle"),
     path("", index, name="news_feedback"),
     path("", index, name="tarot_draw"),
-    path("", index, name="dice_roll"),
+    path("dice-roll/", dice_roll, name="dice_roll"),
     path("", index, name="signup"),
 
 ]
