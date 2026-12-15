@@ -257,3 +257,53 @@ main {
 .dice-text {
     font-size: 0.9rem;
 }
+
+.tarot-font {
+    font-family: 'Cinzel', serif;
+}
+
+.tarot-text {
+    font-family: 'Lora', serif;
+    font-style: italic;
+}
+
+/* Стиль для блока результата таро */
+.result-box.tarot-result {
+    background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+    border: 1px solid #ce93d8;
+    color: #4a148c;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 12px rgba(126, 87, 194, 0.2);
+}
+
+.tarot-card-name {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    color: #6a1b9a;
+    margin-bottom: 0.5rem;
+}
+
+.tarot-meaning {
+    display: block;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+}
+
+.tarot-arcana {
+    display: block;
+    font-size: 0.85rem;
+    color: #880e4f;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+@font-face {
+    font-family: 'Cinzel';
+    src: url('{% static 'fonts/Cinzel-Regular.ttf' %}') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}

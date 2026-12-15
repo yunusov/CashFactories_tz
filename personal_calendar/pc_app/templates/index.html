@@ -211,6 +211,7 @@
     </div>
     <script>
         const tarotBtn = document.getElementById('tarotBtn');
+        const tarotBtnHtml = tarotBtn.innerHTML
         const tarotResult = document.getElementById('tarotResult');
         let tarotReady = true;
         tarotBtn.addEventListener('click', async () => {
@@ -221,7 +222,14 @@
             try {
                 const resp = await fetch('{% url 'tarot_draw' %}');
                 const data = await resp.json();
-                tarotResult.innerHTML = '<i class="bi bi-cards me-2"></i>' + data.card;
+                tarotResult.innerHTML = `
+                    <i class="bi bi-cards me-2"></i>
+                    <img id="cardImg" src="{% static 'images/card.png' %}" alt="Карта" class="dice-img">
+                    <span class="tarot-card-name">${data.card.name}</span><br>
+                    <span class="tarot-meaning">Значение: ${data.card.meaning}</span><br>
+                    <span class="tarot-arcana">${data.card.arcana}</span>
+                `;
+                tarotResult.className = 'result-box mt-2 alert alert-warning tarot-result';
                 tarotResult.style.display = 'block';
             } catch (e) {
                 tarotResult.innerHTML = 'Ошибка загрузки карты';
@@ -230,11 +238,12 @@
             setTimeout(() => {
                 tarotReady = true;
                 tarotBtn.disabled = false;
-                tarotBtn.innerHTML = '<i class="bi bi-cards me-2"></i>Вытянуть карту Таро';
+                tarotBtn.innerHTML = tarotBtnHtml;
             }, 10000);
         });
 
         const diceBtn = document.getElementById('diceBtn');
+        const diceBtnHtml = diceBtn.innerHTML
         const diceResult = document.getElementById('diceResult');
         let diceReady = true;
         diceBtn.addEventListener('click', async () => {
@@ -245,7 +254,17 @@
             try {
                 const resp = await fetch('{% url 'dice_roll' %}');
                 const data = await resp.json();
-                diceResult.innerHTML = '<i class="bi bi-dice me-2"></i>Выпало: <strong>' + data.value + '</strong> ' + '<img id="diceImg" src=' + data.image_url + ' alt="Кубик" class="dice-img">';
+                diceResult.innerHTML = '';
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-dice me-2';
+                const strong = document.createElement('strong');
+                strong.textContent = data.value + " - ";
+                const img = document.createElement('img');
+                img.src = data.image_url;
+                img.alt = `Кубик ${data.value}`;
+                img.className = 'dice-img';
+
+                diceResult.append(icon, document.createTextNode('Выпало: '), strong, img);
                 diceResult.style.display = 'block';
             } catch (e) {
                 diceResult.innerHTML = 'Ошибка броска';
@@ -254,7 +273,7 @@
             setTimeout(() => {
                 diceReady = true;
                 diceBtn.disabled = false;
-                diceBtn.innerHTML = '<i class="bi bi-dice me-2"></i><span class="dice-text">Бросить кубик</span><img id="diceImg" src="{% static 'images/dices.png' %}" alt="Кубик" class="dice-img">';
+                diceBtn.innerHTML = diceBtnHtml;
             }, 10000);
         });
     </script>
