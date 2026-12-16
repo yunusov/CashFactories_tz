@@ -14,6 +14,7 @@ from pathlib import Path
 
 import dj_database_url
 
+from pc_project.loguru_config import AppLogger
 from .config import settings
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-from pc_project.loguru_config import AppLogger
+
 logger = AppLogger().get_logger()
 logger.info(f"settings.py = {settings}")
 SECRET_KEY = settings.SECRET_KEY
@@ -141,4 +142,12 @@ STATIC_URL = "static/"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-EMAIL_BACKEND = settings.EMAIL_BACKEND
+MAILERS = {
+    'default': {
+        'BACKEND': settings.EMAIL_BACKEND,
+        'OPTIONS': {
+            'host': 'localhost',
+            'port': 25,
+        },
+    },
+}

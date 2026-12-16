@@ -1,7 +1,7 @@
-from django.contrib.auth.models import AbstractUser
-from django.core.validators import MaxValueValidator, MinValueValidator
+from dateutil.relativedelta import relativedelta
 from django.db import models
 from django.utils import timezone
+from pydantic import ValidationError
 
 
 class EntityBase(models.Model):
@@ -16,18 +16,29 @@ class EntityBase(models.Model):
         abstract = True
 
 
-class PcUser(EntityBase):
-    user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name="user_interests")
+class Profile(EntityBase):
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name="user")
     surname = models.CharField(max_length=100)
+    last_tarot_draw_id = models.IntegerField(null=True, blank=True)
+    last_tarot_draw_at = models.DateTimeField(null=True, blank=True)
     birth_date = models.DateField(
         null=True, blank=True,
-        validators=[
-            MinValueValidator(limit_value=timezone.now().date().replace(year=timezone.now().year - 120)),
-            MaxValueValidator(limit_value=timezone.now().date()),
-        ],
         verbose_name="Дата рождения",
     )
 
+    def clean(self):
+        super().clean()
+        sysdate = timezone.now().date()
+        if self.birth_date:
+            delta = relativedelta(sysdate, self.birth_date)
+            if self.birth_date > sysdate:
+                raise ValidationError({
+                    'birth_date': 'Дата рождения не может быть в будущем.'
+                })
+            if delta.years >= 120:
+               raise ValidationError({
+                    'birth_date': 'Возраст не может быть больше 120 лет!'
+                }) 
     @property
     def age(self):
         if not self.birth_date:
@@ -63,17 +74,14 @@ class PcUser(EntityBase):
         return None
 
 
-class Interest(models.Model):
+class Interest(EntityBase):
     """Справочник интересов (без привязки к пользователю)."""
-    name = models.CharField(max_length=50, unique=True)
-
-    def __str__(self):
-        return self.name
+    name = models.CharField(max_length=100, unique=True)
 
 
 class UserInterest(models.Model):
     """Связь пользователя с интересом (вес для скоринговой адаптации)."""
-    user = models.ForeignKey(PcUser, on_delete=models.CASCADE, related_name="user_interests")
+    user = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_interests")
     interest = models.ForeignKey(Interest, on_delete=models.CASCADE, related_name="users")
     weight = models.FloatField(default=1.0, verbose_name="Вес интереса")
 
@@ -82,7 +90,7 @@ class UserInterest(models.Model):
 
 class Habit(EntityBase):
     """Привычка пользователя (шаблон)."""
-    user = models.ForeignKey(PcUser, on_delete=models.CASCADE, related_name="habits")
+    user = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="habits")
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 
@@ -125,7 +133,7 @@ class NewsItem(models.Model):
 class UserNewsFeedback(models.Model):
     """Оценка пользователя: интересно / не интересно."""
     FEEDBACK_CHOICES = [("like", "Интересно"), ("dislike", "Не интересно")]
-    user = models.ForeignKey(PcUser, on_delete=models.CASCADE, related_name="news_feedback")
+    user = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="news_feedback")
     news_item = models.ForeignKey(NewsItem, on_delete=models.CASCADE, related_name="feedback")
     feedback = models.CharField(max_length=10, choices=FEEDBACK_CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -136,7 +144,7 @@ class UserNewsFeedback(models.Model):
 
 class NewsAdaptation(models.Model):
     """Параметры адаптации подборки новостей (для сброса и хранения весов)."""
-    user = models.OneToOneField(PcUser, on_delete=models.CASCADE, related_name="news_adaptation")
+    user = models.OneToOneField(Profile, on_delete=models.CASCADE, related_name="news_adaptation")
     interest_weights = models.JSONField(default=dict, verbose_name="Веса интересов")
     feedback_multiplier = models.FloatField(default=1.0)
     last_reset = models.DateTimeField(auto_now_add=True)
