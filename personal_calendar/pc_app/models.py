@@ -1,11 +1,10 @@
 from dateutil.relativedelta import relativedelta
 from django.db import models
 from django.utils import timezone
-from pydantic import ValidationError
 
 
 class EntityBase(models.Model):
-    name = models.CharField(max_length=100)
+    name = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -18,7 +17,7 @@ class EntityBase(models.Model):
 
 class Profile(EntityBase):
     user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name="user")
-    surname = models.CharField(max_length=100)
+    surname = models.CharField(max_length=100, null=True, blank=True)
     last_tarot_draw_id = models.IntegerField(null=True, blank=True)
     last_tarot_draw_at = models.DateTimeField(null=True, blank=True)
     birth_date = models.DateField(
@@ -26,17 +25,21 @@ class Profile(EntityBase):
         verbose_name="Дата рождения",
     )
 
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     def clean(self):
         super().clean()
         sysdate = timezone.now().date()
         if self.birth_date:
             delta = relativedelta(sysdate, self.birth_date)
             if self.birth_date > sysdate:
-                raise ValidationError({
+                raise ValueError({
                     'birth_date': 'Дата рождения не может быть в будущем.'
                 })
-            if delta.years >= 120:
-               raise ValidationError({
+            if delta.years > 120:
+               raise ValueError({
                     'birth_date': 'Возраст не может быть больше 120 лет!'
                 }) 
     @property
@@ -53,24 +56,44 @@ class Profile(EntityBase):
         if not self.birth_date:
             return None
         m, d = self.birth_date.month, self.birth_date.day
-        signs = [
-            ((12, 22), (12, 31), "Козерог"), 
-            ((1, 1), (1, 19), "Козерог"),
-            ((1, 20), (2, 18), "Водолей"),
-            ((2, 19), (3, 20), "Рыбы"),
-            ((3, 21), (4, 19), "Овен"),
-            ((4, 20), (5, 20), "Телец"),
-            ((5, 21), (6, 20), "Близнецы"),
-            ((6, 21), (7, 22), "Рак"),
-            ((7, 23), (8, 22), "Лев"),
-            ((8, 23), (9, 22), "Дева"),
-            ((9, 23), (10, 22), "Весы"),
-            ((10, 23), (11, 21), "Скорпион"),
-            ((11, 22), (12, 21), "Стрелец"),
-        ]
-        for (sm, sd), (em, ed), name in signs:
-            if (m == sm and d >= sd) or (m == em and d <= ed):
-                return name
+
+        # Козерог — переход через Новый год
+        if (m == 12 and d >= 22) or (m == 1 and d <= 19):
+            return "Козерог"
+        # Водолей
+        if (m == 1 and d >= 20) or (m == 2 and d <= 18):
+            return "Водолей"
+        # Рыбы
+        if (m == 2 and d >= 19) or (m == 3 and d <= 20):
+            return "Рыбы"
+        # Овен
+        if (m == 3 and d >= 21) or (m == 4 and d <= 19):
+            return "Овен"
+        # Телец
+        if (m == 4 and d >= 20) or (m == 5 and d <= 20):
+            return "Телец"
+        # Близнецы
+        if (m == 5 and d >= 21) or (m == 6 and d <= 20):
+            return "Близнецы"
+        # Рак
+        if (m == 6 and d >= 21) or (m == 7 and d <= 22):
+            return "Рак"
+        # Лев
+        if (m == 7 and d >= 23) or (m == 8 and d <= 22):
+            return "Лев"
+        # Дева
+        if (m == 8 and d >= 23) or (m == 9 and d <= 22):
+            return "Дева"
+        # Весы
+        if (m == 9 and d >= 23) or (m == 10 and d <= 22):
+            return "Весы"
+        # Скорпион
+        if (m == 10 and d >= 23) or (m == 11 and d <= 21):
+            return "Скорпион"
+        # Стрелец
+        if (m == 11 and d >= 22) or (m == 12 and d <= 21):
+            return "Стрелец"
+
         return None
 
 
