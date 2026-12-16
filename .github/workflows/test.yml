@@ -39,4 +39,4 @@ jobs:
 
       - name: Run tests
         run: |
-          uv run pytest -v --tb=short
+          uv run pytest personal_calendar/pc_app/tests -v --tb=short
