@@ -1,21 +1,30 @@
 
 from django.contrib.auth.decorators import login_required
 from django.db import connection
-from django.http import JsonResponse
-from django.shortcuts import render
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from pc_project.loguru_config import AppLogger
+
+from pc_app.models import Profile
 
 logger = AppLogger().get_logger()
 
 
 @login_required
 def index(request):
-    return render(request, "index.html")
+    try:
+        profile = get_object_or_404(Profile, user_id=request.user.id)
+    except Http404 as e:
+        logger.error(
+            f"Profile for user {request.user.username} {request.user.id} not found"
+        )    
+        return render(request, "index.html")
+    return render(request, "index.html", context={"user_profile": profile},)
 
 
 # class ProfileView(LoginRequiredMixin, TemplateView):
-    template_name = "profile.html"
+    #template_name = "profile.html"
 
 
 def health_check(request):

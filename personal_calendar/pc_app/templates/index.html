@@ -168,23 +168,7 @@
                         <div class="tile-footer-note">Развлекательный элемент. Не относится к реальным новостям.</div>
                     </div>
                 </div>
-                <div class="card tile tile-entertainment shadow-sm h-100">
-                    <div class="tile-header"><i class="bi bi-dice"></i><span>Развлечения</span></div>
-                    <div class="tile-body p-3">
-                        <button class="ent-btn btn btn-outline-warning" id="tarotBtn"><i class="bi bi-cards me-2"></i>
-                            <span class="tarot-text">Вытянуть карту Таро</span>
-                            <img id="tarotImg" src="{% static 'images/magic-card.png' %}" alt="Кубик" class="dice-img">
-                        </button>
-                        <div id="tarotResult" class="result-box mt-2 alert alert-warning" style="display:none;"></div>
-                        <button class="ent-btn btn btn-outline-danger mt-3" id="diceBtn" type="button">
-                            <i class="bi bi-dice me-2"></i>
-                            <span class="dice-text">Бросить кубик</span>
-                            <img id="diceImg" src="{% static 'images/dices.png' %}" alt="Кубик" class="dice-img">
-                        </button>
-                        <div id="diceResult" class="result-box mt-2 alert alert-danger" style="display:none;"></div>
-                        <div class="tile-footer-note mt-3">Результат появляется только после вашего действия. Повторный бросок доступен через 10 секунд.</div>
-                    </div>
-                </div>
+                {% include 'include/entertament.html' %}
             </div>
         </div>
     </div>
@@ -210,91 +194,17 @@
         </div>
     </div>
     <script>
-        const tarotBtn = document.getElementById('tarotBtn');
-        const tarotBtnHtml = tarotBtn.innerHTML
-        const tarotResult = document.getElementById('tarotResult');
-        let tarotReady = true;
-        tarotBtn.addEventListener('click', async () => {
-            if (!tarotReady) return;
-            tarotReady = false;
-            tarotBtn.disabled = true;
-            tarotBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Выбор карты...';
-            try {
-                const resp = await fetch('{% url 'tarot_draw' %}');
-                const data = await resp.json();
-
-                if (data.error) {
-                    // Ошибка или информационное сообщение с сервера
-                    tarotResult.innerHTML = `<div class="alert alert-warning">${data.error}</div>`;
-                    tarotResult.className = 'result-box mt-2 alert alert-warning';
-                } else if (data.repeat) {
-                    // Карта уже вытягивалась сегодня — показываем ту же карту с пометкой
-                    tarotResult.innerHTML = `
-                        <i class="bi bi-cards me-2"></i>
-                        <img id="cardImg" src="{% static 'images/card.png' %}" alt="Карта" class="dice-img">
-                        <span class="tarot-card-name">${data.card.name}</span><br>
-                        <span class="tarot-meaning">Значение: ${data.card.meaning}</span><br>
-                        <span class="tarot-arcana">${data.card.arcana}</span><br>
-                        <small class="text-muted">${'Карта уже выбиралась сегодня! Приходите за новой завтра.'}</small>
-                    `;
-                    tarotResult.className = 'result-box mt-2 alert alert-warning tarot-result';
-                } else {
-                    // Новая карта
-                    tarotResult.innerHTML = `
-                        <i class="bi bi-cards me-2"></i>
-                        <img id="cardImg" src="{% static 'images/card.png' %}" alt="Карта" class="dice-img">
-                        <span class="tarot-card-name">${data.card.name}</span><br>
-                        <span class="tarot-meaning">Значение: ${data.card.meaning}</span><br>
-                        <span class="tarot-arcana">${data.card.arcana}</span>
-                    `;
-                    tarotResult.className = 'result-box mt-2 alert alert-warning tarot-result';
-                }
-                tarotResult.style.display = 'block';
-            } catch (e) {
-                tarotResult.innerHTML = `<div class="alert alert-danger">Ошибка загрузки карты</div>`;
-                tarotResult.className = 'result-box mt-2 alert alert-danger';
-                tarotResult.style.display = 'block';
-            }
-            setTimeout(() => {
-                tarotReady = true;
-                tarotBtn.disabled = false;
-                tarotBtn.innerHTML = tarotBtnHtml;
-            }, 10000);
-        });
-
-        const diceBtn = document.getElementById('diceBtn');
-        const diceBtnHtml = diceBtn.innerHTML
-        const diceResult = document.getElementById('diceResult');
-        let diceReady = true;
-        diceBtn.addEventListener('click', async () => {
-            if (!diceReady) return;
-            diceReady = false;
-            diceBtn.disabled = true;
-            diceBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Бросание...';
-            try {
-                const resp = await fetch('{% url 'dice_roll' %}');
-                const data = await resp.json();
-                diceResult.innerHTML = '';
-                const icon = document.createElement('i');
-                icon.className = 'bi bi-dice me-2';
-                const strong = document.createElement('strong');
-                strong.textContent = data.value + " - ";
-                const img = document.createElement('img');
-                img.src = data.image_url;
-                img.alt = `Кубик ${data.value}`;
-                img.className = 'dice-img';
-
-                diceResult.append(icon, document.createTextNode('Выпало: '), strong, img);
-                diceResult.style.display = 'block';
-            } catch (e) {
-                diceResult.innerHTML = 'Ошибка броска';
-                diceResult.style.display = 'block';
-            }
-            setTimeout(() => {
-                diceReady = true;
-                diceBtn.disabled = false;
-                diceBtn.innerHTML = diceBtnHtml;
-            }, 10000);
-        });
+        window.URLS = {
+            tarotDraw: "{% url 'tarot_draw' %}",
+            diceRoll: "{% url 'dice_roll' %}",
+            habitAdd: "{% url 'habit_add' %}",
+            habitToggle: (id) => "{% url 'habit_toggle' 0 %}".replace("0", id),
+            newsFeedback: (id) => "{% url 'news_feedback' 0 %}".replace("0", id)
+        };
+        window.STATIC_URLS = {
+            cardImg: "{% static 'images/card.png' %}",
+            diceImg: "{% static 'images/dices.png' %}",
+        };
     </script>
+    <script src="{% static 'js/main.js' %}"></script>
 {% endblock %}
