@@ -1,0 +1,49 @@
+services:
+
+  personal_calendar:
+    build: .
+    entrypoint: ["sh", "/app/entrypoint.sh"]
+    stop_signal: SIGTERM
+    stop_grace_period: 120s  
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS}
+      - DJANGO_DATABASE_URL=postgres://user:password@db:5432/pc_production
+      - DJANGO_DEBUG=False
+      - DJANGO_SETTINGS_MODULE=pc_project.settings
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - DJANGO_SECURE_SSL_REDIRECT=False
+      - DJANGO_HSTS_SECONDS=0
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/').read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    command: ["gunicorn", "pc_project.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4", "--config", "gunicorn_config.py", "--graceful-timeout", "120", "--timeout", "120", "--max-requests", "1000", "--max-requests-jitter", "50", "--log-file", "-", "--access-logfile", "-"]
+
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d pc_production || pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+
+volumes:
+  postgres_data:
+  static_data:

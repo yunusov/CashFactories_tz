@@ -5,23 +5,15 @@ from json import JSONDecodeError
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404
 from django.templatetags.static import static
 from django.utils import timezone
-from django.views.generic import TemplateView
 from pc_project.loguru_config import AppLogger
 
-from .models import Profile
+from ..models import Profile
 
 logger = AppLogger().get_logger()
-
-
-@login_required
-def index(request):
-    return render(request, "index.html")
-
 
 @login_required
 def dice_roll(request):
@@ -100,7 +92,3 @@ def _load_tarot_cards():
             ]
         }
     return data["cards"]
-
-
-class ProfileView(LoginRequiredMixin, TemplateView):
-    template_name = "profile.html"

@@ -2,11 +2,14 @@ from django.urls import path
 
 from pc_app.views import (
     dice_roll,
+    health_check,
     index,
     tarot_draw,
 )
 
 urlpatterns = [
+    path("health/", health_check, name="health_check"),
+
     path("", index, name="index"),
     path("", index, name="profile_edit"),
     path("", index, name="habit_add"),
