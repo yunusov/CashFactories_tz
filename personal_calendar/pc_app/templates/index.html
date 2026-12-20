@@ -25,44 +25,8 @@
             </div>
         {% endif %}
 
-        <div class="row mb-4 flex-shrink-0">
-            <div class="col-12">
-                <div class="card tile tile-profile shadow-sm">
-                    <div class="tile-header"><i class="bi bi-person-circle"></i><span>Профиль</span></div>
-                    <div class="tile-body">
-                        {% if profile %}
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="profile-avatar me-3">{{ user.username|slice:":1"|upper }}</div>
-                                <div>
-                                    <h5 class="mb-0">{{ user.username }}</h5>
-                                    <div class="text-muted small">Дата рождения: {{ profile.birth_date|date:"d.m.Y" }}</div>
-                                </div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <span class="stat-pill stat-age"><i class="bi bi-calendar-event me-1"></i>Возраст: {{ profile.age }} лет</span>
-                                <span class="stat-pill stat-zodiac"><i class="bi bi-star me-1"></i>Знак: {{ profile.zodiac_sign }}</span>
-                                {% for interest in profile.interests %}
-                                    <span class="stat-pill stat-interest"><i class="bi bi-tag me-1"></i>{{ interest }}</span>
-                                {% empty %}
-                                    <span class="stat-pill stat-interest text-bg-light border">Интересы не выбраны</span>
-                                {% endfor %}
-                            </div>
-                            <div class="mt-3">
-                                <a href="{% url 'profile_edit' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square me-1"></i>Редактировать профиль</a>
-                            </div>
-                        {% else %}
-                            <div class="empty-state">
-                                <i class="bi bi-person-plus"></i>
-                                <h5>Профиль не создан</h5>
-                                <p class="mb-3">Укажите дату рождения и интересы, чтобы персонализировать страницу.</p>
-                                <a href="{% url 'profile_edit' %}" class="btn btn-primary">Создать профиль</a>
-                            </div>
-                        {% endif %}
-                        <div class="tile-footer-note">Возраст и знак зодиака рассчитываются автоматически из даты рождения.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {% include 'include/profile.html' %}
+
         <div class="row g-3 row-flex-grow">
             <div class="col-lg-4">
                 <div class="card tile tile-calendar shadow-sm h-100">
@@ -163,12 +127,14 @@
                         {% elif profile %}
                             <div class="text-center py-3"><button class="btn btn-outline-primary btn-sm w-100" onclick="location.href='{% url 'horoscope_today' %}'"><i class="bi bi-stars me-1"></i>Показать гороскоп</button></div>
                         {% else %}
-                            <div class="empty-state"><i class="bi bi-stars"></i><p class="mb-2">Сначала создайте профиль</p></div>
+                            <div class="empty-state"><i class="bi bi-stars"></i><p class="mb-2">Сначала создайте профиль и заполните дату рождения</p></div>
                         {% endif %}
                         <div class="tile-footer-note">Развлекательный элемент. Не относится к реальным новостям.</div>
                     </div>
                 </div>
+
                 {% include 'include/entertament.html' %}
+                
             </div>
         </div>
     </div>

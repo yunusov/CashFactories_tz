@@ -47,9 +47,10 @@ class Profile(EntityBase):
         if not self.birth_date:
             return None
         today = timezone.now().date()
-        return today.year - self.birth_date.year - (
+        result = today.year - self.birth_date.year - (
             (today.month, today.day) < (self.birth_date.month, self.birth_date.day)
         )
+        return max(result, 0)
 
     @property
     def zodiac_sign(self):
@@ -95,6 +96,10 @@ class Profile(EntityBase):
             return "Стрелец"
 
         return None
+
+    @property
+    def interests_list(self):
+        return [ui.interest.name for ui in self.user_interests.all()]
 
 
 class Interest(EntityBase):

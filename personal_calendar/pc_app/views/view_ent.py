@@ -47,7 +47,7 @@ def tarot_draw(request):
         profile.last_tarot_draw_at = now
         profile.save(update_fields=["last_tarot_draw_id", "last_tarot_draw_at"])
 
-    except Http404 as e:
+    except Http404:
         logger.error(
             f"Profile for user {request.user.username} {request.user.id} not found but will be created"
         )

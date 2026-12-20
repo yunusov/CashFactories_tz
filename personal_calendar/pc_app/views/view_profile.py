@@ -1,0 +1,90 @@
+from django.contrib.auth.decorators import login_required
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from pc_project.loguru_config import AppLogger
+
+from pc_app.models import (
+    Interest,
+    Profile,
+    UserInterest,
+)
+
+logger = AppLogger().get_logger()
+
+
+@login_required
+def profile_edit(request):
+    try:
+        profile = get_object_or_404(Profile, user_id=request.user.id)
+    except Http404:
+        logger.error(
+            f"Profile for user {request.user.username} {request.user.id} not found"
+        )
+        profile = Profile(
+            user=request.user,
+        )
+        return render(request, "index.html")
+
+    if request.method == "POST":
+        birth_date = request.POST.get("birth_date")
+        interests_raw = request.POST.get("interests", "")
+
+        logger.info(f"{interests_raw=}")
+
+        # Обновляем дату рождения
+        if birth_date:
+            profile.birth_date = birth_date
+
+        # --- СОХРАНЕНИЕ ИНТЕРЕСОВ ---
+        interests_list = [i.strip() for i in interests_raw.split(",") if i.strip()]
+        logger.info(f"{interests_list=}")
+
+        # Удаляем старые связи пользователя с интересами
+        UserInterest.objects.filter(user=profile).delete()
+
+        # Создаём новые интересы (или берём существующие) и связываем с пользователем
+        for name in interests_list:
+            interest, _ = Interest.objects.get_or_create(name=name)
+            UserInterest.objects.create(user=profile, interest=interest)
+        # ---------------------------
+
+        try:
+            profile.save()
+        except ValueError as e:
+            error = f"Ошибка при сохранении профиля e={e}"
+            logger.error(error)
+            ctx = {
+                "profile": profile,
+                "is_editing": True,
+                "error": error,
+            }
+            return render(
+                request,
+                "index.html",
+                ctx,
+            )
+
+        # messages.success(request, 'Профиль обновлён')
+        return redirect("index")  # или обратно на профиль с is_editing=False
+
+    return render(
+        request,
+        "index.html",
+        {
+            "profile": profile,
+            "is_editing": True,
+            # остальной контекст главной страницы (habits, news и т.д.)
+        },
+    )
+
+
+@login_required
+def interests_autocomplete(request):
+    """Возвращает JSON со списком интересов для автодополнения."""
+    q = request.GET.get("q", "").strip()
+    qs = Interest.objects.all()
+    if q:
+        qs = qs.filter(name__icontains=q)
+    qs = qs[:20]
+    data = [{"id": i.id, "name": i.name} for i in qs]
+    return JsonResponse({"results": data})

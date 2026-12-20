@@ -4,6 +4,8 @@ from pc_app.views import (
     dice_roll,
     health_check,
     index,
+    interests_autocomplete,
+    profile_edit,
     tarot_draw,
 )
 
@@ -11,7 +13,9 @@ urlpatterns = [
     path("health/", health_check, name="health_check"),
 
     path("", index, name="index"),
-    path("", index, name="profile_edit"),
+    path("profile_edit/", profile_edit, name="profile_edit"),
+    path("interests-autocomplete/", interests_autocomplete, name="interests_autocomplete"),
+    path("", index, name="horoscope_today"),
     path("", index, name="habit_add"),
     path("<int:pk>", index, name="habit_toggle"),
     path("<int:pk>", index, name="news_feedback"),

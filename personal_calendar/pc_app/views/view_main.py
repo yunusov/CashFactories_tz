@@ -1,6 +1,5 @@
-
 from django.contrib.auth.decorators import login_required
-from django.db import connection
+from django.db import connection, reset_queries
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -14,13 +13,23 @@ logger = AppLogger().get_logger()
 @login_required
 def index(request):
     try:
-        profile = get_object_or_404(Profile, user_id=request.user.id)
-    except Http404 as e:
+        #reset_queries()
+        profile = get_object_or_404(
+            Profile.objects.prefetch_related("user_interests__interest"),
+            user_id=request.user.id,
+        )
+        #for query in connection.queries:
+            #logger.debug(f"SQL: {query['sql']}  [{query['time']}s]")
+    except Http404:
         logger.error(
             f"Profile for user {request.user.username} {request.user.id} not found"
-        )    
+        )
         return render(request, "index.html")
-    return render(request, "index.html", context={"user_profile": profile},)
+    return render(
+        request,
+        "index.html",
+        context={"profile": profile},
+    )
 
 
 # class ProfileView(LoginRequiredMixin, TemplateView):
