@@ -5,11 +5,12 @@
         <div class="card tile tile-profile shadow-sm">
             <div class="tile-header d-flex justify-content-between align-items-center">
                 <i class="bi bi-person-circle"></i><span>Профиль</span>
-                {% if profile and not is_editing %}
-                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="toggleEditProfile(true)">
-                        <i class="bi bi-pencil-square me-1"></i>Редактировать
-                    </button>
-                {% endif %}
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        onclick="toggleEditProfile(true)"
+                        {% if is_editing %}style="display:none;"{% endif %}>
+                    <i class="bi bi-pencil-square me-1"></i>Редактировать
+                </button>
             </div>
             <div class="tile-body">
                 <!-- ===== РЕЖИМ ПРОСМОТРА ===== -->

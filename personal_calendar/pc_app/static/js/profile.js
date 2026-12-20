@@ -1,13 +1,17 @@
 function toggleEditProfile(enable) {
     const view = document.getElementById('profile-view');
     const edit = document.getElementById('profile-edit');
+    const btn = document.querySelector('button[onclick="toggleEditProfile(true)"]');
+
     if (enable) {
         view.style.display = 'none';
         edit.style.display = 'block';
+        if (btn) btn.style.display = 'none';
         initInterestTags();
     } else {
         view.style.display = 'block';
         edit.style.display = 'none';
+        if (btn) btn.style.display = '';
     }
 }
 
