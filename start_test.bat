@@ -1,1 +1,1 @@
-pytest personal_calendar/pc_app/tests -v
+pytest personal_calendar/pc_app/tests -vx

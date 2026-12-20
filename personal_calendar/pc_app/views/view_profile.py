@@ -29,15 +29,12 @@ def profile_edit(request):
         birth_date = request.POST.get("birth_date")
         interests_raw = request.POST.get("interests", "")
 
-        logger.info(f"{interests_raw=}")
-
         # Обновляем дату рождения
         if birth_date:
             profile.birth_date = birth_date
 
         # --- СОХРАНЕНИЕ ИНТЕРЕСОВ ---
         interests_list = [i.strip() for i in interests_raw.split(",") if i.strip()]
-        logger.info(f"{interests_list=}")
 
         # Удаляем старые связи пользователя с интересами
         UserInterest.objects.filter(user=profile).delete()

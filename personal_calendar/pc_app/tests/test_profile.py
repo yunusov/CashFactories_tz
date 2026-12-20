@@ -2,7 +2,9 @@ from datetime import date, datetime, timedelta
 
 import pytest
 from dateutil.relativedelta import relativedelta
+from django.urls import reverse
 from pc_project.loguru_config import AppLogger
+from rest_framework import status
 
 from pc_app.models import Profile
 
@@ -16,6 +18,30 @@ def test_create_profile(auth_user):
     assert profile.name == "Test Profile"
     assert profile.created_at is not None
     assert profile.updated_at is not None
+
+
+@pytest.mark.django_db
+def test_profile_edit(auth_user, client):
+    """Редактирование профиля с валидными данными."""
+    name = "Test Profile"
+    birth_date = date(1990, 12, 22)
+    interests = "чтение, спорт"
+    interests_list = ["чтение", "спорт"]
+    profile = Profile.objects.create(name=name, user=auth_user)
+    client.force_login(auth_user)
+
+    response = client.post(
+        reverse("profile_edit"),
+        data={
+            "birth_date": birth_date.isoformat(),
+            "interests": interests,
+        },  # если API
+    )
+    profile.refresh_from_db(fields=["name", "created_at", "updated_at", "birth_date"])
+    assert response.status_code == status.HTTP_302_FOUND
+
+    assert profile.birth_date == birth_date
+    assert profile.interests_list == interests_list
 
 
 @pytest.mark.django_db
@@ -67,7 +93,7 @@ def test_profile_age(auth_user):
 @pytest.mark.parametrize(
     "date, sign",
     [
-        # Козерог 
+        # Козерог
         (date(1990, 12, 22), "Козерог"),
         (date(1990, 12, 31), "Козерог"),
         (date(1990, 1, 1), "Козерог"),
