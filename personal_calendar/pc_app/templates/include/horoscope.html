@@ -1,0 +1,37 @@
+{% load static %}
+
+<div class="card tile tile-horoscope shadow-sm h-100 mb-3">
+    <div class="tile-header"><i class="bi bi-stars"></i><span>Гороскоп на {{ selected_date|date:"d.m.Y" }}</span></div>
+    <div class="tile-body p-3 text-center">
+        {% if profile and horoscope %}
+            <div class="text-center"><div class="badge bg-primary mb-2">{{ profile.zodiac_sign }}</div><p class="mb-3">{{ horoscope }}</p></div>
+        {% elif profile %}
+             <!-- Кнопка -->
+            <button type="button" 
+                    id="horoscopeBtn" 
+                    class="btn btn-outline-primary btn-sm w-100"
+                    onclick="loadHoroscope()">
+                <i class="bi bi-stars me-1"></i>Показать гороскоп
+            </button>
+
+            <!-- Контейнер результата (скрыт по умолчанию) -->
+            <div id="horoscopeResult" class="mt-3" style="display:none;"></div>
+
+            <!-- Спиннер загрузки (скрыт по умолчанию) -->
+            <div id="horoscopeLoading" class="mt-3" style="display:none;">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted small">Генерация гороскопа...</p>
+            </div>
+        {% else %}
+            <div class="empty-state"><i class="bi bi-stars"></i><p class="mb-2">Сначала создайте профиль и заполните дату рождения</p></div>
+        {% endif %}
+        <div class="tile-footer-note">Развлекательный элемент. Не относится к реальным новостям.</div>
+    </div>
+</div>
+
+<script>
+    window.HOROSCOPE_URLS = {
+        horoscopeToday: "{% url 'horoscope_today' %}",
+    };
+</script>
+<script src="{% static 'js/horoscope.js' %}"></script>

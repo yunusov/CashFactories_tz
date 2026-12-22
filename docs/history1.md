@@ -506,3 +506,58 @@ user_permissions = models.ManyToManyField('auth.Permission', related_name='pcuse
 - Флаги защиты от повторной инициализации слушателей (`tagsInited`, `interestsAutocompleteInited`).
 - `renderTags()` перерисовывает теги и обновляет `#interestsHidden`.
 
+
+
+### 11. Интеграция GigaChat
+
+**Запрос:** Как сделать запрос к GigaChat на Python бесплатно?
+
+**Решение:**
+- Зарегистрироваться на [developers.sber.ru/plugins](https://developers.sber.ru/plugins).
+- Создать приложение, получить `CLIENT_ID` и `CLIENT_SECRET`.
+- Бесплатный тариф: ~100K токенов в день.
+- OAuth-эндпоинт: `https://ngw.devices.sberbank.ru:9443/api/v2/oauth`.
+- API-эндпоинт: `https://api.giga.chat/v1/chat/completions`.
+
+**Запрос:** `requests.exceptions.SSLError: CERTIFICATE_VERIFY_FAILED`.
+
+**Причина:** Sberbank использует self-signed сертификат для API.
+
+**Решение:** Для разработки — `verify=False`. Для прода — скачать CA-сертификат:
+```bash
+echo | openssl s_client -connect ngw.devices.sberbank.ru:9443 2>/dev/null | openssl x509 > sber_ca.crt
+```
+
+**Запрос:** `get_auth_header` возвращает tuple.
+
+**Причина:** Запятая в конце строки `headers=settings.get_auth_header(),` создаёт кортеж.
+
+**Решение:** Убрать запятую: `headers = settings.get_auth_header()`.
+
+**Запрос:** `"Can't decode 'Authorization' header"`.
+
+**Причина 1:** `AUTH_KEY` содержит готовый токен, а не `clientId:clientSecret`.
+
+**Причина 2:** `CLIENT_SECRET` пустой — base64 декодируется в `clientId:` (с двоеточием).
+
+**Решение:**
+- В `config.py` добавить поля `CLIENT_ID` и `CLIENT_SECRET`.
+- Кодировать credentials: `base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()`.
+- Добавить `grant_type: client_credentials` в payload.
+- Установить переменные окружения `GIGACHAT_CLIENT_ID` и `GIGACHAT_CLIENT_SECRET`.
+
+**Запрос:** `httpx.ConnectError: certificate verify failed` при вызове `client.chat()`.
+
+**Причина:** `gigachat` SDK использует `httpx` внутри, который не принимает параметр `verify`.
+
+**Решение 1 (не сработало):** Патч `httpx.Client` через lambda — рекурсия.
+
+**Решение 2 (не сработало):** `httpx.Client = lambda ...: _original(verify=False)` — конфликт с уже переданным `verify`.
+
+**Решение 3 (сработало):** Использовать `requests` напрямую вместо SDK `gigachat`, обойти проблему SSL-верификации.
+
+**Запрос:** `ConnectTimeoutError` к `giga.chat`.
+
+**Причина:** Неправильный URL — `giga.chat` вместо `api.giga.chat`.
+
+**Решение:** Правильный URL: `https://api.giga.chat/v1/chat/completions`.

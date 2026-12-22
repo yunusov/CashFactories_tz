@@ -10,10 +10,12 @@ from django.shortcuts import get_object_or_404
 from django.templatetags.static import static
 from django.utils import timezone
 from pc_project.loguru_config import AppLogger
+from rest_framework import status
 
 from ..models import Profile
 
 logger = AppLogger().get_logger()
+
 
 @login_required
 def dice_roll(request):
@@ -21,7 +23,10 @@ def dice_roll(request):
     value = random.randint(1, 6)
     image_url = static(f"images/d_{value}.png")
     logger.info(f"Dice rolled: {value} by user {request.user.username}")
-    return JsonResponse({"value": value, "image_url": image_url})
+    return JsonResponse(
+        {"value": value, "image_url": image_url},
+        status=status.HTTP_200_OK,
+    )
 
 
 @login_required
@@ -29,7 +34,10 @@ def tarot_draw(request):
     """Вытягивает случайную карту Таро из локального JSON. Возвращает JSON."""
     cards = _load_tarot_cards()
     if not cards:
-        return JsonResponse({"error": "Карты Таро недоступны"}, status=503)
+        return JsonResponse(
+            {"error": "Карты Таро недоступны"},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
     card = random.choice(cards)
     card_id = int(card.get("id", 0))
@@ -41,7 +49,13 @@ def tarot_draw(request):
         if profile.last_tarot_draw_at and profile.last_tarot_draw_at.date() == sysdate:
             existing = _find_by_id(cards, profile.last_tarot_draw_id)
             if existing:
-                return JsonResponse({"card": existing, "repeat": True})
+                return JsonResponse(
+                    {
+                        "card": existing,
+                        "repeat": True,
+                    },
+                    status=status.HTTP_200_OK,
+                )
 
         profile.last_tarot_draw_id = card_id
         profile.last_tarot_draw_at = now
@@ -62,7 +76,10 @@ def tarot_draw(request):
     logger.info(
         f"Tarot drawn: {card.get('name')} by user {request.user.username} {request.user.id}"
     )
-    return JsonResponse({"card": card})
+    return JsonResponse(
+        {"card": card},
+        status=status.HTTP_200_OK,
+    )
 
 
 def _find_by_id(cards, card_id):

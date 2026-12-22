@@ -119,20 +119,9 @@
                 </div>
             </div>
             <div class="col-lg-3">
-                <div class="card tile tile-horoscope shadow-sm h-100 mb-3">
-                    <div class="tile-header"><i class="bi bi-stars"></i><span>Гороскоп</span></div>
-                    <div class="tile-body p-3">
-                        {% if profile and horoscope %}
-                            <div class="text-center"><div class="badge bg-primary mb-2">{{ profile.zodiac_sign }}</div><p class="mb-3">{{ horoscope }}</p><small class="text-muted d-block">На {{ selected_date|date:"d.m.Y" }}</small></div>
-                        {% elif profile %}
-                            <div class="text-center py-3"><button class="btn btn-outline-primary btn-sm w-100" onclick="location.href='{% url 'horoscope_today' %}'"><i class="bi bi-stars me-1"></i>Показать гороскоп</button></div>
-                        {% else %}
-                            <div class="empty-state"><i class="bi bi-stars"></i><p class="mb-2">Сначала создайте профиль и заполните дату рождения</p></div>
-                        {% endif %}
-                        <div class="tile-footer-note">Развлекательный элемент. Не относится к реальным новостям.</div>
-                    </div>
-                </div>
 
+                {% include 'include/horoscope.html' %}
+                
                 {% include 'include/entertament.html' %}
                 
             </div>

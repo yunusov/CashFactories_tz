@@ -1,12 +1,9 @@
 import pytest
-from django.test import Client
 from django.urls import reverse
+from pc_project.loguru_config import AppLogger
+from rest_framework import status
 
-from pc_app.models import Profile
-
-# ---------------------------------------------------------------------------
-# Главная страница (index)
-# ---------------------------------------------------------------------------
+logger = AppLogger().get_logger()
 
 @pytest.mark.django_db
 def test_index_authenticated(client, auth_user):
@@ -15,9 +12,11 @@ def test_index_authenticated(client, auth_user):
     url = reverse("index")
     response = client.get(url)
 
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
+
     # Проверка, что используется правильный шаблон
     template_names = [t.name for t in response.templates]
+    logger.info(f"test_index_authenticated index.html {template_names=}")
     assert "index.html" in template_names
 
 
@@ -27,14 +26,14 @@ def test_index_unauthenticated(client):
     url = reverse("index")
     response = client.get(url)
 
-    assert response.status_code == 302
+    assert response.status_code == status.HTTP_302_FOUND
     assert "login" in response.url
 
 
 @pytest.mark.django_db
-def test_health_check(client,):
+def test_health_check(client):
     """Cтраница health_check доступна неаутентифицированному пользователю."""
     url = reverse("health_check")
     response = client.get(url)
 
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK

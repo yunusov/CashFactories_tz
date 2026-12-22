@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from pc_project.loguru_config import AppLogger
+from rest_framework import status
 
 from pc_app.models import (
     Interest,
@@ -84,4 +85,7 @@ def interests_autocomplete(request):
         qs = qs.filter(name__icontains=q)
     qs = qs[:20]
     data = [{"id": i.id, "name": i.name} for i in qs]
-    return JsonResponse({"results": data})
+    return JsonResponse(
+        {"results": data},
+        status=status.HTTP_200_OK,
+    )

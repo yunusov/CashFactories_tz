@@ -20,7 +20,7 @@ let autocompleteTimeout;
 let interestsAutocompleteInited = false;
 
 function initInterestsAutocomplete() {
-    if (interestsAutocompleteInited) {alert("111"); return;}
+    if (interestsAutocompleteInited) {return;}
     interestsAutocompleteInited = true;
 
     const interestInput = document.getElementById('interestInput');

@@ -15,6 +15,7 @@ from pathlib import Path
 import dj_database_url
 
 from pc_project.loguru_config import AppLogger
+
 from .config import settings
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -27,7 +28,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 
 logger = AppLogger().get_logger()
-logger.info(f"settings.py = {settings}")
+logger.info("pc_project.settings.py loaded")
+
 SECRET_KEY = settings.SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!

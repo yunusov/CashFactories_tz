@@ -11,6 +11,7 @@ dependencies = [
     "dj-database-url>=3.1.2",
     "django>=6.1.4",
     "djangorestframework>=3.18.3",
+    "gigachat>=0.2.4",
     "gunicorn>=27.0.1",
     "loguru>=0.8.0",
     "psycopg2-binary>=2.9.13",
@@ -19,7 +20,10 @@ dependencies = [
     "pytest-django>=4.14.0",
     "python-dateutil>=4.0.0",
     "pytz>=2026.6",
+    "httpx>=0.28.0",
+    "requests>=2.34.2",
     "whitenoise>=6.12.0",
+    "pytest-xdist>=3.9.0",
 ]
 
 [project.scripts]
