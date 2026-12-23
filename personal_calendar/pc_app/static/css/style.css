@@ -328,3 +328,7 @@ main {
   --bs-alert-border-color: #f1aeb5;
   --bs-alert-link-color: #58151c
 }
+
+.tile-calendar .tile-body {
+    overflow: auto;
+}

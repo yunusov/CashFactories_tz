@@ -21,24 +21,9 @@
 
         <div class="row g-3 row-flex-grow">
             <div class="col-lg-4">
-                <div class="card tile tile-calendar shadow-sm h-100">
-                    <div class="tile-header"><i class="bi bi-calendar3"></i><span>Календарь</span></div>
-                    <div class="tile-body p-3">
-                        {% if loading_habits %}
-                            <div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>
-                        {% else %}
-                            <div class="mb-3 text-center"><strong class="text-muted">{{ selected_date|date:"d M Y" }}</strong></div>
-                            <div class="calendar-grid mb-3">
-                                {% for day in calendar_days %}
-                                    <div class="calendar-day {% if day.selected %}selected{% endif %} {% if day.has_habit %}has-habit{% endif %}" data-date="{{ day.date }}">
-                                        {{ day.day }}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                            <div class="tile-footer-note">Выберите день — отметки привычек показываются только для выбранного дня.</div>
-                        {% endif %}
-                    </div>
-                </div>
+                
+                {% include 'include/calendar.html' %}
+
                 <div class="card tile tile-habits shadow-sm h-100 mt-3">
                     <div class="tile-header"><i class="bi bi-check2-square"></i><span>Привычки</span></div>
                     <div class="tile-body p-3">
