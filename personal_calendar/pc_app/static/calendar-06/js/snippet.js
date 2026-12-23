@@ -25,6 +25,7 @@ var Calendar = function(t) {
     var now = new Date();
     this.CurrentMonth = now.getMonth();      // Текущий месяц (0-11)
     this.CurrentYear = now.getFullYear();    // Текущий год
+    this.SelectedDate = null;                // Выбранная дата пользователем {year, month, day}
     
     var format = t.Format;
     // Формат заголовка: берёт первый символ и делает заглавным ("M" по умолчанию)
@@ -43,7 +44,7 @@ Calendar.prototype.nextMonth = function() {
     } else {
         this.CurrentMonth = this.CurrentMonth + 1;
     }
-    this.divId = '[data-active="false"] .render';  // Целевой элемент для отрисовки — неактивная панель
+    this.divId = '[data-active="false"] .render';
     this.showCurrent()
 };
 
@@ -81,7 +82,6 @@ Calendar.prototype.nextYear = function() {
 
 /**
  * Отрисовка текущего месяца и года.
- * Вызывает основной метод Calendar() с текущими значениями.
  */
 Calendar.prototype.showCurrent = function() {
     this.Calendar(this.CurrentYear, this.CurrentMonth)
@@ -92,7 +92,6 @@ Calendar.prototype.showCurrent = function() {
  * для анимации смены месяца.
  */
 Calendar.prototype.checkActive = function() {
-    // Переключаем класс у контейнера месяцев (активен/неактивен)
     var monthsEl = document.querySelector(".months");
     if (monthsEl.getAttribute("class").includes("active")) {
         monthsEl.setAttribute("class", "months");
@@ -100,7 +99,6 @@ Calendar.prototype.checkActive = function() {
         monthsEl.setAttribute("class", "months active");
     }
     
-    // Переключаем атрибут data-active между панелями month-a и month-b
     var monthA = document.querySelector(".month-a");
     var monthB = document.querySelector(".month-b");
     if ("true" === monthA.getAttribute("data-active")) {
@@ -111,43 +109,33 @@ Calendar.prototype.checkActive = function() {
         monthB.setAttribute("data-active", false);
     }
     
-    // С задержкой добавляем класс active к заголовку календаря (для анимации)
     setTimeout(function() {
-        document.querySelector(".calendar .header").setAttribute("class", "header active");
+        document.querySelector(".calendar .header").setAttribute("class", "header active")
     }, 200);
     
-    // Устанавливаем тему страницы по названию активного месяца (в нижнем регистре)
     var activeMonthIndex = document.querySelector('[data-active="true"] .render').getAttribute("data-month");
     document.querySelector("body").setAttribute("data-theme", this.Months[activeMonthIndex].toLowerCase())
 };
 
 /**
  * Основной метод построения календаря.
- * Генерирует HTML-сетку дней недели и дней месяца.
  * @param {number} year - Год
  * @param {number} month - Месяц (0-11)
  */
 Calendar.prototype.Calendar = function(year, month) {
-    // Сохраняем год и месяц, если переданы числа
     if (typeof year === "number") this.CurrentYear = year;
     if (typeof month === "number") this.CurrentMonth = month;
     
     var year = this.CurrentYear;
     var month = this.CurrentMonth;
     
-    // Текущая дата для выделения "сегодня"
     var today = new Date();
     var currentDay = today.getDate();
     var currentMonth = today.getMonth();
     var currentYear = today.getFullYear();
     
-    // День недели первого числа месяца (0=воскресенье, 1=понедельник, ..., 6=суббота)
     var firstDayOfWeek = new Date(year, month, 1).getDay();
-    
-    // Количество дней в текущем месяце
     var daysInMonth = new Date(year, month + 1, 0).getDate();
-    
-    // Количество дней в предыдущем месяце (для "хвоста" дней прошлого месяца)
     var daysInPrevMonth;
     if (month === 0) {
         daysInPrevMonth = new Date(year - 1, 11, 0).getDate();
@@ -155,104 +143,130 @@ Calendar.prototype.Calendar = function(year, month) {
         daysInPrevMonth = new Date(year, month, 0).getDate();
     }
     
-    // Заголовок месяца: "Январь &nbsp; 2026"
     var headerHtml = "<span>" + this.Months[month] + " &nbsp; " + year + "</span>";
-    
-    // Начало таблицы календаря
     var html = '<div class="cl-table">';
     
-    // Заголовок таблицы с днями недели
+    // Вычисляем месяцы и годы для дней соседних месяцев
+    var prevMonth = month - 1, prevYear = year;
+    if (prevMonth < 0) { prevMonth = 11; prevYear = year - 1; }
+    var nextMonth = month + 1, nextYear = year;
+    if (nextMonth > 11) { nextMonth = 0; nextYear = year + 1; }
+    
     html += '<div class="cl-row head">';
     for (var i = 0; i < 7; i++) {
         html += '<div class="cell">' + this.DaysOfWeek[i] + "</div>";
     }
     html += "</div>";
     
-    // Смещение начала недели: getDay() возвращает 0 для воскресенья, 1 для понедельника...
-    // Наш массив DaysOfWeek начинается с понедельника (индекс 0).
-    // Вычисляем, сколько дней прошлого месяца показать в начале первой недели.
-    var startOffset = (firstDayOfWeek + 6) % 7; // количество дней предыдущего месяца перед 1-м числом
+    var startOffset = (firstDayOfWeek + 6) % 7;
+    var dayCounter = 1;
     
-    var dayCounter = 1; // Счётчик дней текущего месяца
-    
-    // Генерация строк календаря (максимум 6 недель)
     for (var week = 0; week < 6; week++) {
-        html += '<div class="cl-row">';  // Начало строки недели
+        html += '<div class="cl-row">';
         for (var col = 0; col < 7; col++) {
             if (week === 0 && col < startOffset) {
-                // Дни предыдущего месяца (в начале первой недели)
                 var prevMonthDay = daysInPrevMonth - startOffset + col + 1;
-                html += '<div class="cell disable">' + prevMonthDay + "</div>";
+                html += '<div class="cell disable" data-year="' + prevYear + '" data-month="' + prevMonth + '" data-day="' + prevMonthDay + '">' + prevMonthDay + "</div>";
             }
             else if (dayCounter <= daysInMonth) {
-                // Дни текущего месяца
                 var isToday = (dayCounter === currentDay && this.CurrentMonth === currentMonth && this.CurrentYear === currentYear);
-                html += '<div class="cell' + (isToday ? " active" : "") + '"><span>' + dayCounter + "</span></div>";
+                var isSelected = (this.SelectedDate && 
+                                 dayCounter === this.SelectedDate.day && 
+                                 this.CurrentMonth === this.SelectedDate.month && 
+                                 this.CurrentYear === this.SelectedDate.year);
+                
+                html += '<div class="cell' + 
+                    (isToday ? " active" : "") + 
+                    (isSelected ? " selected" : "") + 
+                    '" data-year="' + year + '" data-month="' + month + '" data-day="' + dayCounter + '"><span>' + dayCounter + "</span></div>";
                 dayCounter++;
             }
             else {
-                // Дни следующего месяца (в конце последней недели)
                 var nextMonthDay = dayCounter - daysInMonth;
-                html += '<div class="cell disable">' + nextMonthDay + "</div>";
+                html += '<div class="cell disable" data-year="' + nextYear + '" data-month="' + nextMonth + '" data-day="' + nextMonthDay + '">' + nextMonthDay + "</div>";
                 dayCounter++;
             }
         }
-        html += "</div>"  // Конец строки недели
+        html += "</div>";
         
-        // Если все дни месяца уже выведены, можно прекратить генерацию строк
         if (dayCounter > daysInMonth) {
-            // Проверяем, что текущая строка уже заполнена днями следующего месяца до конца
-            // (цикл for(col) уже довёл dayCounter до конца недели)
             break;
         }
     }
     
-    html += "</div>";  // Конец таблицы
+    html += "</div>";
     
-    // Обновляем заголовок месяца и года
     document.querySelector('[data-render="month-year"]').innerHTML = headerHtml;
-    
-    // Вставляем сгенерированный HTML в целевой элемент
     document.querySelector(this.divId).innerHTML = html;
-    
-    // Сохраняем данные месяца и года в атрибутах для JS
     document.querySelector(this.divId).setAttribute("data-date", this.Months[this.CurrentMonth] + " - " + this.CurrentYear);
     document.querySelector(this.divId).setAttribute("data-month", this.CurrentMonth)
+    
+    // Навешиваем обработчики кликов на ячейки дней текущего месяца
+    var self = this;
+    var cells = document.querySelectorAll(this.divId + " .cell");
+    cells.forEach(function(cell) {
+        cell.onclick = function() {
+            // Убираем выделение со всех ячеек календаря
+            document.querySelectorAll(".calendar .cell.selected").forEach(function(el) {
+                el.classList.remove("selected");
+            });
+            
+            // Получаем данные даты из атрибутов
+            var clickYear = parseInt(cell.getAttribute("data-year"));
+            var clickMonth = parseInt(cell.getAttribute("data-month"));
+            var clickDay = parseInt(cell.getAttribute("data-day"));
+            
+            // Сохраняем выбранную дату
+            self.SelectedDate = {
+                year: clickYear,
+                month: clickMonth,
+                day: clickDay
+            };
+            
+            // Если это день соседнего месяца — переключаем календарь на этот месяц
+            if (clickYear !== self.CurrentYear || clickMonth !== self.CurrentMonth) {
+                self.CurrentYear = clickYear;
+                self.CurrentMonth = clickMonth;
+                self.divId = '[data-active="false"] .render';
+                self.showCurrent();
+                self.checkActive();
+            } else {
+                // Иначе просто выделяем дату
+                cell.classList.add("selected");
+            }
+            console.log("Выбрана дата:", self.SelectedDate);
+        };
+    });
 };
 
 /**
  * Инициализация календаря при загрузке страницы.
- * Создаёт экземпляр Calendar, отображает текущий месяц,
- * навешивает обработчики кликов на кнопки prev/next.
  */
 window.onload = function() {
-    // Создаём календарь с целевым элементом .render-a и форматом "M"
     var calendar = new Calendar({
         RenderID: ".render-a",
         Format: "M"
     });
+
+    window.calendarInstance = calendar;
+
+    calendar.showCurrent();
+    calendar.checkActive();
     
-    calendar.showCurrent();     // Первичная отрисовка
-    calendar.checkActive();     // Начальная настройка активной панели
-    
-    // Находим все кнопки навигации в заголовке календаря
     var buttons = document.querySelectorAll(".header [data-action]");
     
     for (var i = 0; i < buttons.length; i++) {
         buttons[i].onclick = function() {
-            // Сбрасываем класс заголовка перед анимацией
             document.querySelector(".calendar .header").setAttribute("class", "header");
             
-            // Если идет анимация переключения — игнорируем клик
             if (document.querySelector(".months").getAttribute("data-loading") == "true") {
                 document.querySelector(".calendar .header").setAttribute("class", "header active");
                 return false;
             }
             
             var direction;
-            document.querySelector(".months").setAttribute("data-loading", "true");  // Блокировка повторных кликов
+            document.querySelector(".months").setAttribute("data-loading", "true");
             
-            // Определяем направление: назад или вперёд
             if (this.getAttribute("data-action").includes("prev")) {
                 calendar.prevMonth();
                 direction = "left";
@@ -261,12 +275,9 @@ window.onload = function() {
                 direction = "right";
             }
             
-            calendar.checkActive();  // Переключаем панели
-            
-            // Устанавливаем направление анимации
+            calendar.checkActive();
             document.querySelector(".months").setAttribute("data-flow", direction);
             
-            // После завершения CSS-перехода убираем флаг загрузки
             var activeMonth = document.querySelector('.month[data-active="true"]');
             activeMonth.addEventListener("webkitTransitionEnd", function() {
                 document.querySelector(".months").removeAttribute("data-loading")

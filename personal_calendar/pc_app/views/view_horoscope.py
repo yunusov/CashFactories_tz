@@ -1,10 +1,12 @@
-from datetime import datetime, timedelta
+
+from datetime import date
 
 import requests
 from django.conf import settings as django_settings
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_http_methods
 from pc_project.config import settings
 from pc_project.loguru_config import AppLogger
 from rest_framework import status
@@ -32,12 +34,18 @@ def _get_gigachat_token():
     return response.json()["access_token"]
 
 
+@require_http_methods(["POST"])
 @login_required
 def horoscope_today(request):
+    import json
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    
     profile = get_object_or_404(Profile, user_id=request.user.id)
-    logger.info(f"HoroScope today requested by User :{request.user}, {datetime.now()}")
-    tommorow = datetime.now() + timedelta(days=1)
-    ctx = {}
+    logger.info(f"HoroScope today requested by User :{request.user}")
+    horoscope_date = date(data.get('year'), data.get('month'), data.get('day'))
     try:
         token = _get_gigachat_token()
         response = requests.post(
@@ -55,7 +63,7 @@ def horoscope_today(request):
                     },
                     {
                         "role": "user",
-                        "content": f"Дай гороскоп для человека {profile.zodiac_sign} родившегося {profile.birth_date} на {tommorow}",
+                        "content": f"Дай гороскоп для человека {profile.zodiac_sign} родившегося {profile.birth_date} на {horoscope_date}",
                     },
                 ],
                 "stream": False,

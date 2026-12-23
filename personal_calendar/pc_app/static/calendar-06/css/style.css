@@ -484,9 +484,15 @@ h2,
 }
 
 .cl-table .cl-row .cell.active span {
-  color: #fff;
-  background-color: #308ff0;
+  color: #000;
+  background-color: transparent;
+  border: 2px solid #000;
   border-radius: 4px;
+}
+
+.cl-table .cl-row .cell.active.selected span {
+  border: 3px solid #000;
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
 .months .month[data-active="true"] {
@@ -737,4 +743,12 @@ h2,
 [data-theme="december"] .header .text,
 [data-theme="december"] .cl-table .cl-row .cell.active span {
   background-color: #546E7A;
+}
+
+/* Выбранная пользователем дата */
+.cl-table .cl-row .cell.selected span {
+  color: #fff !important;
+  background-color: #6c5ce7 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3);
 }

@@ -2,6 +2,8 @@ async function loadHoroscope() {
     const btn = document.getElementById('horoscopeBtn');
     const result = document.getElementById('horoscopeResult');
     const loading = document.getElementById('horoscopeLoading');
+    const token = document.querySelector('[name=csrfmiddlewaretoken]').value
+    const date = getSelectedDate();
 
     // 1. Блокируем кнопку и показываем спиннер
     btn.disabled = true;
@@ -12,7 +14,18 @@ async function loadHoroscope() {
     result.innerHTML = '';
 
     try {
-        const resp = await fetch(window.HOROSCOPE_URLS.horoscopeToday);
+        const resp = await fetch(window.HOROSCOPE_URLS.horoscopeToday, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": token
+                        },
+                        body: JSON.stringify({
+                            year: date.year,
+                            month: date.month + 1,
+                            day: date.day
+                        })
+                    });
 
         if (!resp.ok) {
             throw new Error(`Ошибка сервера: ${resp.status}`);
@@ -41,4 +54,22 @@ async function loadHoroscope() {
         btn.innerHTML = '<i class="bi bi-stars me-1"></i>Показать гороскоп';
         loading.style.display = 'none';
     }
+}
+
+function getSelectedDate() {
+    const now = new Date();
+    if (!window.calendarInstance || !window.calendarInstance.SelectedDate)
+    {
+        return {    
+                    year: now.getFullYear(),
+                    month: now.getMonth(),
+                    day: now.getDate()
+                }
+    }
+    const d = window.calendarInstance.SelectedDate;
+    return {
+        year: d.year,
+        month: d.month,
+        day: d.day
+    };
 }
