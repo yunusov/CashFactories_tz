@@ -37,7 +37,6 @@ class Settings(BaseSettings):
 
     def get_auth_header(self) -> dict[str, str]:
         credentials = f"{self.CLIENT_ID}:{self.CLIENT_SECRET}"
-        logger.info(f"{credentials=}")
         encoded = base64.b64encode(credentials.encode()).decode()
         return {
             "Content-Type": "application/x-www-form-urlencoded",

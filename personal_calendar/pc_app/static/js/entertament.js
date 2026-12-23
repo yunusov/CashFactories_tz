@@ -8,7 +8,7 @@ tarotBtn.addEventListener('click', async () => {
     tarotBtn.disabled = true;
     tarotBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Выбор карты...';
     try {
-        const resp = await fetch(window.URLS.tarotDraw);
+        const resp = await fetch(window.ENT_URLS.tarotDraw);
         const data = await resp.json();
 
         if (data.error) {
@@ -22,7 +22,7 @@ tarotBtn.addEventListener('click', async () => {
             icon.className = 'bi bi-cards me-2';
             const img = document.createElement('img');
             img.id = 'cardImg'
-            img.src = window.STATIC_URLS.cardImg;
+            img.src = window.ENT_STATIC_URLS.cardImg;
             img.className = 'dice-img';
             img.alt = `Карта ${data.card.name}`;
             const spanName = document.createElement('span');
@@ -47,7 +47,7 @@ tarotBtn.addEventListener('click', async () => {
             icon.className = 'bi bi-cards me-2';
             const img = document.createElement('img');
             img.id = 'cardImg'
-            img.src = window.STATIC_URLS.cardImg;
+            img.src = window.ENT_STATIC_URLS.cardImg;
             img.className = 'dice-img';
             img.alt = `Карта ${data.card.name}`;
             const spanName = document.createElement('span');
@@ -84,7 +84,7 @@ diceBtn.addEventListener('click', async () => {
     diceBtn.disabled = true;
     diceBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Бросание...';
     try {
-        const resp = await fetch(window.URLS.diceRoll);
+        const resp = await fetch(window.ENT_URLS.diceRoll);
         const data = await resp.json();
         diceResult.innerHTML = '';
         const icon = document.createElement('i');
