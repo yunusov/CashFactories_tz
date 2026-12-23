@@ -356,7 +356,6 @@ h2,
 }
 
 .calendar {
-  width: 400px;
   font-size: 100%;
   margin: 0 auto;
   -webkit-perspective: 1000px;
@@ -368,6 +367,8 @@ h2,
 @media (max-width: 767.98px) {
   .calendar {
     width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
   }
 }
 
