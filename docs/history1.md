@@ -526,6 +526,7 @@ user_permissions = models.ManyToManyField('auth.Permission', related_name='pcuse
 **Решение:** Для разработки — `verify=False`. Для прода — скачать CA-сертификат:
 ```bash
 echo | openssl s_client -connect ngw.devices.sberbank.ru:9443 2>/dev/null | openssl x509 > sber_ca.crt
+echo | openssl s_client -connect api.giga.chat:443 2>/dev/null | openssl x509 > giga_chat_ca.crt
 ```
 
 **Запрос:** `get_auth_header` возвращает tuple.
@@ -561,3 +562,37 @@ echo | openssl s_client -connect ngw.devices.sberbank.ru:9443 2>/dev/null | open
 **Причина:** Неправильный URL — `giga.chat` вместо `api.giga.chat`.
 
 **Решение:** Правильный URL: `https://api.giga.chat/v1/chat/completions`.
+
+**Запрос:** Как реализован запрос к GigaChat в проекте?
+
+**Решение:** В `personal_calendar/pc_app/views/view_horoscope.py`:
+- `_get_gigachat_token()` — делает POST на `settings.AUTH_URL` с Basic Auth (`CLIENT_ID:CLIENT_SECRET` в base64), `grant_type=client_credentials`, `scope=GIGACHAT_API_PERS`, возвращает `access_token`.
+- `horoscope_today()` — делает POST на `settings.API_URL` с заголовком `Authorization: Bearer <token>`, JSON телом с `model="GigaChat-3-Ultra`, `messages` (system + user), `stream=False`.
+- SSL-верификация через CA-сертификаты: `pc_app/data/sber_ca.crt` (OAuth) и `pc_app/data/giga_chat_ca.crt` (API).
+- При ошибке `requests.exceptions.RequestException` возвращает `JsonResponse` с пустым `horoscope` и статус 500.
+
+**Запрос:** Как замокать GigaChat в тестах на GitHub Actions?
+
+**Решение:** Использовать `unittest.mock.patch` на `pc_app.views.view_horoscope.requests.post`:
+- Первый вызов (токен) возвращает `{"access_token": "fake_token"}`.
+- Второй вызов (чат) возвращает `{"choices": [{"message": {"content": "Тестовый гороскоп"}}]}`.
+- Пример фикстуры `mock_gigachat` в `conftest.py`.
+
+**Запрос:** Как определять, запущен ли тест на GitHub Actions workflows?
+
+**Решение:** Проверить переменные окружения `CI=true` или `GITHUB_ACTIONS=true`:
+```python
+IS_CI = os.getenv("CI") == "true" or os.getenv("GITHUB_ACTIONS") == "true"
+```
+Если `IS_CI` — использовать моки, иначе — реальные вызовы (если есть ключи).
+
+**Запрос:** Какие CA-сертификаты используются для GigaChat?
+
+**Решение:**
+- `pc_app/data/sber_ca.crt` — сертификат для `ngw.devices.sberbank.ru:9443` (OAuth).
+- `pc_app/data/giga_chat_ca.crt` — сертификат для `api.giga.chat:443` (API chat).
+- Получаются через `openssl s_client`:
+```bash
+echo | openssl s_client -connect ngw.devices.sberbank.ru:9443 2>/dev/null | openssl x509 > sber_ca.crt
+echo | openssl s_client -connect api.giga.chat:443 2>/dev/null | openssl x509 > giga_chat_ca.crt
+```

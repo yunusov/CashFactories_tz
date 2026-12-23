@@ -32,7 +32,7 @@ def test_profile_edit(profile, client):
         },
     )
     profile.refresh_from_db(fields=["birth_date"])
-    assert response.status_code == status.HTTP_302_FOUND
+    assert response.status_code == status.HTTP_200_OK
 
     assert profile.birth_date == birth_date
     assert profile.interests_list == interests.split(",")

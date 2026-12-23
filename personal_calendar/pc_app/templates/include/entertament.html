@@ -16,3 +16,15 @@
         <div class="tile-footer-note mt-3">Результат появляется только после вашего действия. Повторный бросок доступен через 10 секунд.</div>
     </div>
 </div>
+
+<script>
+    window.ENT_STATIC_URLS = {
+        cardImg: "{% static 'images/card.png' %}",
+        diceImg: "{% static 'images/dices.png' %}",
+    };
+    window.ENT_URLS = {
+        tarotDraw: "{% url 'tarot_draw' %}",
+        diceRoll: "{% url 'dice_roll' %}",
+    };
+</script>
+<script src="{% static 'js/entertament.js' %}"/>

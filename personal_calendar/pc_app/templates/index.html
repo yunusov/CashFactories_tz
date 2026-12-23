@@ -17,14 +17,6 @@
             </div>
         {% endif %}
 
-        {% if error_message %}
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="alert alert-danger shadow-sm">{{ error_message }}</div>
-                </div>
-            </div>
-        {% endif %}
-
         {% include 'include/profile.html' %}
 
         <div class="row g-3 row-flex-grow">
@@ -150,15 +142,9 @@
     </div>
     <script>
         window.URLS = {
-            tarotDraw: "{% url 'tarot_draw' %}",
-            diceRoll: "{% url 'dice_roll' %}",
             habitAdd: "{% url 'habit_add' %}",
             habitToggle: (id) => "{% url 'habit_toggle' 0 %}".replace("0", id),
             newsFeedback: (id) => "{% url 'news_feedback' 0 %}".replace("0", id)
-        };
-        window.STATIC_URLS = {
-            cardImg: "{% static 'images/card.png' %}",
-            diceImg: "{% static 'images/dices.png' %}",
         };
     </script>
     <script src="{% static 'js/main.js' %}"></script>

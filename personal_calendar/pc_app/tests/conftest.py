@@ -30,3 +30,25 @@ def auth_user(db):
 @pytest.fixture
 def client():
     return APIClient()
+
+
+@pytest.fixture
+def mock_gigachat():
+    from unittest.mock import MagicMock, patch
+
+    mock_token = MagicMock()
+    mock_token.json.return_value = {"access_token": "fake_token"}
+    mock_token.raise_for_status.return_value = None
+
+    mock_chat = MagicMock()
+    mock_chat.json.return_value = {
+        "choices": [{"message": {"content": "Тестовый гороскоп"}}]
+    }
+    mock_chat.raise_for_status.return_value = None
+
+    with patch(
+        "pc_app.views.view_horoscope.requests.post",
+        side_effect=[mock_token, mock_chat],
+    ) as m:
+        yield m
+        

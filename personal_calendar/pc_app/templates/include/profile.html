@@ -46,9 +46,6 @@
                 <!-- ===== РЕЖИМ РЕДАКТИРОВАНИЯ ===== -->
                 <div id="profile-edit" {% if not is_editing %}style="display:none;"{% endif %}>
                     {% if profile %}
-                        <div {% if not error %}style="display:none;"{% endif %}>
-                            <div class="alert alert-warning">{{error}}</div>
-                        </div>
                         <form action="{% url 'profile_edit' %}" method="post" id="profileEditForm">
                             {% csrf_token %}
                             <div class="mb-3">

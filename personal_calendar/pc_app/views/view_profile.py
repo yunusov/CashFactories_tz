@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -21,10 +22,17 @@ def profile_edit(request):
         logger.error(
             f"Profile for user {request.user.username} {request.user.id} not found"
         )
-        profile = Profile(
-            user=request.user,
+        profile = Profile(user=request.user)
+        messages.info(request, "Профиль успешно создан! Заполните данные.")
+        ctx = {
+            "profile": profile,
+            "is_editing": True,
+        }
+        return render(
+            request,
+            "index.html",
+            ctx,
         )
-        return render(request, "index.html")
 
     if request.method == "POST":
         birth_date = request.POST.get("birth_date")
@@ -49,28 +57,28 @@ def profile_edit(request):
         try:
             profile.save()
         except ValueError as e:
-            error = f"Ошибка при сохранении профиля e={e}"
+            error = f"Ошибка при сохранении профиля: {e}"
             logger.error(error)
+            messages.error(request, error)
             ctx = {
                 "profile": profile,
                 "is_editing": True,
-                "error": error,
             }
             return render(
                 request,
                 "index.html",
                 ctx,
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # messages.success(request, 'Профиль обновлён')
-        return redirect("index")  # или обратно на профиль с is_editing=False
+        messages.success(request, "Профиль успешно обновлён!")
 
     return render(
         request,
         "index.html",
         {
             "profile": profile,
-            "is_editing": True,
+            "is_editing": False,
             # остальной контекст главной страницы (habits, news и т.д.)
         },
     )

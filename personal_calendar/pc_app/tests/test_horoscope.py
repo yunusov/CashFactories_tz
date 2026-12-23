@@ -1,3 +1,6 @@
+import os
+from unittest.mock import MagicMock
+
 import pytest
 from django.urls import reverse
 from pc_project.loguru_config import AppLogger
@@ -7,17 +10,27 @@ logger = AppLogger().get_logger()
 
 
 @pytest.mark.django_db
-def test_horoscope_today_authenticated(client, profile):
+def test_horoscope_today_authenticated_mock(mock_gigachat, client, profile):
     """Аутентифицированный пользователь получает гороскоп."""
     client.force_login(profile.user)
-    response = client.post(
-        reverse("horoscope_today"),
-        data={},
-    )
+    response = client.post(reverse("horoscope_today"))
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
     assert "horoscope" in data
-    assert data["horoscope"] is not None
+    assert data["horoscope"] == "Тестовый гороскоп"
+
+@pytest.mark.django_db
+def test_horoscope_today_authenticated(client, profile):
+    """Аутентифицированный пользователь получает гороскоп."""
+    IS_CI = os.getenv("CI") == "true" or os.getenv("GITHUB_ACTIONS") == "true"
+
+    if not IS_CI:
+        client.force_login(profile.user)
+        response = client.post(reverse("horoscope_today"))
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert "horoscope" in data
+        assert data["horoscope"] is not None
 
 
 @pytest.mark.django_db

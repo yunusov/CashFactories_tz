@@ -321,3 +321,10 @@ main {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
+.alert-error {
+  --bs-alert-bg: #f8d7da;
+  --bs-alert-color: #58151c;
+  --bs-alert-border-color: #f1aeb5;
+  --bs-alert-link-color: #58151c
+}

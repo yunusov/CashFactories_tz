@@ -24,8 +24,10 @@ def dice_roll(request):
     image_url = static(f"images/d_{value}.png")
     logger.info(f"Dice rolled: {value} by user {request.user.username}")
     return JsonResponse(
-        {"value": value, "image_url": image_url},
-        status=status.HTTP_200_OK,
+        {
+            "value": value,
+            "image_url": image_url,
+        }
     )
 
 
@@ -53,8 +55,7 @@ def tarot_draw(request):
                     {
                         "card": existing,
                         "repeat": True,
-                    },
-                    status=status.HTTP_200_OK,
+                    }
                 )
 
         profile.last_tarot_draw_id = card_id
@@ -76,10 +77,7 @@ def tarot_draw(request):
     logger.info(
         f"Tarot drawn: {card.get('name')} by user {request.user.username} {request.user.id}"
     )
-    return JsonResponse(
-        {"card": card},
-        status=status.HTTP_200_OK,
-    )
+    return JsonResponse({"card": card})
 
 
 def _find_by_id(cards, card_id):
