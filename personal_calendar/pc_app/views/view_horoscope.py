@@ -44,7 +44,7 @@ def horoscope_today(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
     profile = get_object_or_404(Profile, user_id=request.user.id)
-    logger.info(f"HoroScope today requested by User :{request.user}")
+    logger.info(f"HoroScope today requested by User :{request.user}, {data=}")
     horoscope_date = date(data.get('year'), data.get('month'), data.get('day'))
     try:
         token = _get_gigachat_token()

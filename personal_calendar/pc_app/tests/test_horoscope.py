@@ -12,11 +12,16 @@ logger = AppLogger().get_logger()
 def test_horoscope_today_authenticated_mock(mock_gigachat, client, profile):
     """Аутентифицированный пользователь получает гороскоп."""
     client.force_login(profile.user)
-    response = client.post(reverse("horoscope_today"))
+    response = client.post(
+        reverse("horoscope_today"),
+        data='{"year": 1990, "month": 10, "day": 10}',
+        content_type="application/json",
+    )
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
     assert "horoscope" in data
     assert data["horoscope"] == "Тестовый гороскоп"
+
 
 @pytest.mark.django_db
 def test_horoscope_today_authenticated(client, profile):
@@ -25,7 +30,11 @@ def test_horoscope_today_authenticated(client, profile):
 
     if not IS_CI:
         client.force_login(profile.user)
-        response = client.post(reverse("horoscope_today"))
+        response = client.post(
+            reverse("horoscope_today"),
+            data='{"year": 1990, "month": 10, "day": 10}',
+            content_type="application/json",
+        )
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert "horoscope" in data
@@ -35,8 +44,11 @@ def test_horoscope_today_authenticated(client, profile):
 @pytest.mark.django_db
 def test_horoscope_today_unauthenticated(client):
     """Неавторизованный пользователь перенаправляется на логин."""
-    url = reverse("horoscope_today")
-    response = client.get(url)
+    response = client.post(
+        reverse("horoscope_today"),
+        data='{"year": 1990, "month": 10, "day": 10}',
+        content_type="application/json",
+    )
 
     assert response.status_code == 302
     assert "login" in response.url
